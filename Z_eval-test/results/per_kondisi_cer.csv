@@ -1,0 +1,6 @@
+condition,Baseline (grayscale + Otsu),Pipeline lengkap,Tanpa perspektif,Tanpa sharpening,Adaptive diganti Otsu,Tanpa morfologi
+normal,0.4029,0.5009,0.5009,0.4991,0.4153,0.508
+miring,0.8467,0.8449,0.8449,0.8788,0.7237,0.8378
+kurang_cahaya,0.5169,0.549,0.549,0.5365,0.4439,0.5187
+bayangan_sebagian,0.467,0.5437,0.5437,0.5811,0.5062,0.4884
+blur_ringan,0.6132,0.7041,0.7041,0.6399,0.6185,0.7201

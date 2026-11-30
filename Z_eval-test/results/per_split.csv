@@ -1,0 +1,7 @@
+split,scenario,cer_mean,wer_mean,n_foto
+development,Baseline (grayscale + Otsu),0.5693,0.8479,5
+development,Pipeline lengkap,0.6285,0.9268,5
+development,Tanpa perspektif,0.6285,0.9268,5
+development,Tanpa sharpening,0.6271,0.862,5
+development,Adaptive diganti Otsu,0.5415,0.7521,5
+development,Tanpa morfologi,0.6146,0.8535,5

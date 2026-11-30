@@ -1,0 +1,7 @@
+scenario,cer_mean,cer_median,wer_mean,n_foto,n_gagal
+Baseline (grayscale + Otsu),0.5693,0.5169,0.8479,5,0
+Pipeline lengkap,0.6285,0.549,0.9268,5,0
+Tanpa perspektif,0.6285,0.549,0.9268,5,0
+Tanpa sharpening,0.6271,0.5811,0.862,5,0
+Adaptive diganti Otsu,0.5415,0.5062,0.7521,5,0
+Tanpa morfologi,0.6146,0.5187,0.8535,5,0
