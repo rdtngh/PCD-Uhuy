@@ -1,12 +1,15 @@
 """
 Pipeline usulan dengan saklar per tahap, supaya ablasi tinggal mengganti argumen.
 
-TODO (Computer Vision Engineer): panggil fungsi dari preprocessing.py sesuai saklar di bawah.
+Urutan: koreksi perspektif (berwarna) -> grayscale -> denoise + sharpening
+-> adaptive threshold -> morfologi (hapus garis buku + opening/closing).
 """
-import numpy as np
-from . import preprocessing as pp
-from .baseline import baseline_pipeline
+from __future__ import annotations
 
+import numpy as np
+
+from . import preprocessing as pp
+from .config import PARAMS
 
 
 def proposed_pipeline(
@@ -15,38 +18,48 @@ def proposed_pipeline(
     use_sharpening: bool = True,
     use_adaptive: bool = True,
     use_morphology: bool = True,
-) -> np.ndarray:
+    params: dict | None = None,
+    return_stages: bool = False,
+):
     """
-    Menjalankan pipeline usulan. Setiap tahap bisa dimatikan untuk skenario ablasi:
+    Menjalankan pipeline usulan. Setiap tahap bisa dimatikan untuk ablasi:
 
-    - use_perspective=False  -> lewati koreksi perspektif
-    - use_sharpening=False   -> lewati denoise/sharpening
-    - use_adaptive=False     -> ganti adaptive threshold dengan Otsu (lihat baseline.py)
-    - use_morphology=False   -> lewati operasi morfologi
+    - use_perspective=False -> lewati koreksi perspektif            (A1)
+    - use_sharpening=False  -> lewati denoise/sharpening            (A2)
+    - use_adaptive=False    -> ganti adaptive threshold dengan Otsu (A3)
+    - use_morphology=False  -> lewati operasi morfologi             (A4)
 
-    TODO: panggil pp.correct_perspective, pp.denoise_and_sharpen,
-    pp.adaptive_threshold, pp.apply_morphology sesuai flag di atas.
+    params        : override sebagian/seluruh src.config.PARAMS (untuk tuning).
+    return_stages : bila True, kembalikan (hasil, info) dengan info berisi
+                    citra tiap tahap dan status koreksi perspektif.
     """
+    p = {**PARAMS, **(params or {})}
+    tahap = {"asli": image}
+    status = "skipped"
+
     hasil = image
- 
-    # 1. Koreksi perspektif (masih berwarna)
     if use_perspective:
-        hasil = pp.correct_perspective(hasil)
- 
-    # 2. Denoise + sharpening (masih berwarna)
-    if use_sharpening:
-        hasil = pp.denoise_and_sharpen(hasil)
- 
-    # 3. Thresholding: adaptive (usulan) atau Otsu (pembanding untuk ablasi)
-    if use_adaptive:
-        hasil = pp.adaptive_threshold(hasil)
-    else:
-        hasil = baseline_pipeline(hasil)
- 
-    # 4. Morfologi (butuh citra biner, jadi selalu setelah thresholding)
-    if use_morphology:
-        hasil = pp.apply_morphology(hasil)
- 
-    return hasil
+        hasil, status = pp.correct_perspective_with_status(hasil, p["min_gain"])
+        tahap["perspektif"] = hasil
 
-    # raise NotImplementedError
+    hasil = pp.to_gray(hasil, p["gray_mode"])
+    tahap["grayscale"] = hasil
+
+    if use_sharpening:
+        hasil = pp.denoise_and_sharpen(hasil, p["sharpen_amount"], p["sharpen_sigma"])
+        tahap["sharpening"] = hasil
+
+    if use_adaptive:
+        hasil = pp.adaptive_threshold(hasil, p["block_frac"], p["c"], p["thresh_method"],
+                                      sauvola_k=p["sauvola_k"])
+    else:
+        hasil = pp.otsu_threshold(hasil)
+    tahap["threshold"] = hasil
+
+    if use_morphology:
+        hasil = pp.apply_morphology(hasil, p["morph_kernel"], p["remove_lines"], p["line_frac"])
+        tahap["morfologi"] = hasil
+
+    if return_stages:
+        return hasil, {"stages": tahap, "perspective_status": status}
+    return hasil

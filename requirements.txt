@@ -1,7 +1,7 @@
 opencv-python
 numpy
+pandas
+scipy
+scikit-image
 pytesseract
 streamlit
-jiwer
-pandas
-matplotlib

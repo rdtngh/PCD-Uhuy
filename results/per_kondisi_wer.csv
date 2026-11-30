@@ -1,6 +1,6 @@
-condition,Baseline (grayscale + Otsu),Pipeline lengkap,Tanpa perspektif,Tanpa sharpening,Adaptive diganti Otsu,Tanpa morfologi
-normal,1.0541,1.3291,1.3291,1.3212,1.1257,1.4537
-miring,0.9973,1.0,1.0,1.0,1.0,1.0
-kurang_cahaya,1.4416,1.4318,1.4318,1.6327,1.4888,1.4502
-bayangan_sebagian,1.1924,1.5846,1.5846,1.7728,1.1386,2.2797
-blur_ringan,1.3778,1.5268,1.5268,1.7254,1.4059,1.6421
+condition,S0 Baseline (grayscale + Otsu),S1 Metode usulan,A1 Tanpa perspektif,A2 Tanpa sharpening,A3 Adaptive diganti Otsu,A4 Tanpa morfologi,S0b Grayscale langsung OCR,S0r Citra asli langsung OCR
+normal,1.6754,1.4472,1.4472,1.5023,1.4895,1.4434,1.7515,1.7359
+miring,2.0577,1.4431,1.6043,1.4733,1.4465,1.4228,2.2267,2.5502
+kurang_cahaya,1.8597,1.6939,1.5691,1.5598,1.6211,1.4539,1.9453,2.2065
+bayangan_sebagian,1.7272,1.5114,1.5367,1.5512,1.6631,1.5016,1.8241,2.4126
+blur_ringan,2.0525,1.561,1.5943,1.5433,1.4507,1.5371,2.0755,2.0333

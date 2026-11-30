@@ -1,0 +1,7 @@
+config,cer_mean,cer_median,wer_mean,n
+background frac=0.01 sharp=1.0 gray=max morph=3 lines=False,0.7615,0.7476,1.3627,60
+background frac=0.01 sharp=1.0 gray=max morph=3 lines=True,0.7759,0.7362,1.4409,60
+background frac=0.01 sharp=1.0 gray=max morph=2 lines=False,0.7836,0.7472,1.3586,60
+background frac=0.01 sharp=1.0 gray=max morph=1 lines=False,0.7935,0.7472,1.3751,60
+background frac=0.01 sharp=1.0 gray=max morph=2 lines=True,0.8121,0.7464,1.5091,60
+background frac=0.01 sharp=1.0 gray=max morph=1 lines=True,0.8541,0.7458,1.5966,60

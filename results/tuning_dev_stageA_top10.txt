@@ -1,0 +1,13 @@
+# Tuning tahap A (split development, 60 foto, 24 konfigurasi) - 10 teratas
+# Proses dihentikan batas waktu saat tahap B; tabel ini disalin dari log. Tahap B dijalankan ulang terpisah (tuning_dev_stageB.csv).
+                                                      config  cer_mean  cer_median  wer_mean  n
+background frac=0.04 sharp=0.0 gray=luma morph=2 lines=False    0.7801      0.7482    1.3672 60
+ background frac=0.04 sharp=0.0 gray=max morph=2 lines=False    0.7812      0.7456    1.3562 60
+ background frac=0.01 sharp=1.0 gray=max morph=2 lines=False    0.7836      0.7472    1.3586 60
+ background frac=0.01 sharp=0.5 gray=max morph=2 lines=False    0.7836      0.7497    1.3712 60
+background frac=0.02 sharp=0.0 gray=luma morph=2 lines=False    0.7837      0.7534    1.3739 60
+ background frac=0.01 sharp=0.0 gray=max morph=2 lines=False    0.7841      0.7498    1.3710 60
+ background frac=0.02 sharp=0.0 gray=max morph=2 lines=False    0.7843      0.7450    1.3785 60
+background frac=0.01 sharp=0.5 gray=luma morph=2 lines=False    0.7847      0.7515    1.3734 60
+background frac=0.04 sharp=0.5 gray=luma morph=2 lines=False    0.7861      0.7471    1.3761 60
+background frac=0.01 sharp=0.0 gray=luma morph=2 lines=False    0.7871      0.7515    1.3780 60
