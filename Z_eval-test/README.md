@@ -1,8 +1,5 @@
 # Dokumentasi Eksperimen & Pembaharuan Pipeline (Z_eval-test)
 
-Folder `Z_eval-test/` berisi implementasi **pembaharuan eksperimen mandiri** (*solo-test/evaluation*) yang diturunkan dari modul bawaan repositori utama (`src/` dan `results/`). 
-
-Dokumen ini merangkum seluruh perubahan teknis, perbedaan implementasi kode, serta perbandingan hasil evaluasi antara **modul bawaan (`src/` & `results/`)** dan **modul pembaharuan (`Z_eval-test/`)**.
 
 ---
 
