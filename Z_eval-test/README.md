@@ -23,16 +23,11 @@
 ## 2. Rincian Perubahan Kode Sumber (`src/`)
 
 ### A. `src/ocr.py`
-1. **Auto-Detection Path Windows**:
-   Mendeteksi otomatis instalasi Tesseract di Windows pada direktori umum:
-   - `D:\Program Files\Tesseract-OCR\tesseract.exe`
-   - `C:\Program Files\Tesseract-OCR\tesseract.exe`
-   - `%LOCALAPPDATA%\Programs\Tesseract-OCR\tesseract.exe`
-2. **Filtering Berbasis Confidence & Token Alfanumerik**:
+1. **Filtering Berbasis Confidence & Token Alfanumerik**:
    Menggunakan `pytesseract.image_to_data` untuk membaca metadata kata. Kata dengan tingkat keyakinan (*confidence*) di bawah ambang batas (`min_conf`, default 40) atau token yang tidak memiliki karakter alfanumerik akan dibuang. Hal ini secara signifikan memangkas nilai CER (*Character Error Rate*) yang membengkak karena salah mendeteksi artefak citra.
-3. **Border Padding**:
+2. **Border Padding**:
    Menambahkan `cv2.copyMakeBorder` dengan warna putih di sekeliling citra sebelum dikirim ke Tesseract agar karakter di tepi halaman tidak terpotong.
-4. **Parameter Fleksibel**:
+3. **Parameter Fleksibel**:
    Mendukung parameterisasi langsung untuk Page Segmentation Mode (`psm=6` default satu blok teks seragam) dan `min_conf`.
 
 ### B. `src/preprocessing.py`
