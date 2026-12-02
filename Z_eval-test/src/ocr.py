@@ -17,7 +17,6 @@ import cv2
 import numpy as np
 import pytesseract
 
-# Auto-detect Tesseract path di Windows jika belum ada di PATH
 if os.name == "nt" and shutil.which("tesseract") is None:
     for default_path in [
         r"D:\Program Files\tesseract.exe",
@@ -30,14 +29,12 @@ if os.name == "nt" and shutil.which("tesseract") is None:
             pytesseract.pytesseract.tesseract_cmd = default_path
             break
 
-# Auto-detect folder tessdata lokal jika ada
 local_tessdata = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tessdata"))
 if os.path.exists(local_tessdata) and "TESSDATA_PREFIX" not in os.environ:
     os.environ["TESSDATA_PREFIX"] = local_tessdata
 
-# Parameter default (nilai terbaik hasil tune.py boleh dimasukkan di sini)
-OCR_PSM = 6          # 3 = otomatis penuh, 4 = kolom, 6 = satu blok, 11 = teks tersebar
-OCR_MIN_CONF = 40    # kata dengan confidence < nilai ini dibuang (0 = tidak difilter)
+OCR_PSM = 6         
+OCR_MIN_CONF = 40   
 BORDER_PX = 30
 
 
