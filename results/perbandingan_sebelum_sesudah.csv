@@ -1,0 +1,5 @@
+versi,n_foto,cer_mean,wer_mean,cer_normal,cer_miring,cer_kurang_cahaya,cer_bayangan_sebagian,cer_blur_ringan
+Sebelum: baseline Otsu,20,0.692,1.147,0.507,0.935,0.791,0.574,0.653
+Sebelum: pipeline,20,0.796,1.214,0.699,0.98,0.743,0.735,0.825
+Sesudah: baseline Otsu (S0),20,0.671,1.473,0.405,0.728,0.875,0.692,0.655
+Sesudah: metode usulan (S1),20,0.477,1.1,0.39,0.584,0.498,0.397,0.516
