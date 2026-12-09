@@ -33,6 +33,7 @@ from src.metrics import cer, wer  # noqa: E402
 IMAGES_DIR = os.path.join(ROOT, "data", "images")
 GT_DIR = os.path.join(ROOT, "data", "ground truth 100 citra")
 EKSTENSI_GAMBAR = (".jpg", ".jpeg", ".png")
+FOTO_AWAL = "foto 19.2.jpg"  # contoh data uji (miring) yang memperlihatkan perbaikan S1 terhadap S0
 
 st.set_page_config(page_title="ClearNote PCD", page_icon="📝", layout="wide")
 st.title("ClearNote: Perbaikan Citra Catatan Kuliah untuk OCR")
@@ -87,7 +88,8 @@ with st.sidebar:
             else []
         )
         if daftar:
-            pilih = st.selectbox("Pilih foto", daftar, format_func=label_contoh)
+            indeks_awal = daftar.index(FOTO_AWAL) if FOTO_AWAL in daftar else 0
+            pilih = st.selectbox("Pilih foto", daftar, index=indeks_awal, format_func=label_contoh)
             nama_foto = os.path.splitext(pilih)[0]
             with open(os.path.join(IMAGES_DIR, pilih), "rb") as f:
                 data = f.read()
@@ -166,6 +168,10 @@ if ok:
 # --------------------------------------------------------------------------- OCR
 if pakai_ocr:
     st.subheader("Hasil OCR (Tesseract, bahasa `ind`)")
+    st.caption(
+        "Catatan: metode usulan S1 lebih baik pada sekitar 70% foto uji, bukan semua foto. "
+        "Hasil per foto bisa bervariasi."
+    )
     if hasil.get("ocr_error"):
         st.error(hasil["ocr_error"])
     else:
@@ -207,6 +213,5 @@ if pakai_ocr:
                 st.info(" · ".join(ringkasan))
 
 st.caption(
-    "CER/WER memakai aturan normalisasi evaluasi "
-    "(huruf kecil, spasi diringkas, tanda baca tepi kata dibuang)."
+    "CER: huruf kecil + spasi diringkas; WER: ditambah pembuangan tanda baca di tepi kata."
 )

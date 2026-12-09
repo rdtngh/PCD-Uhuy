@@ -39,6 +39,9 @@ KONDISI_FOTO = {
     "5": "blur ringan",
 }
 
+# Halaman 1-12 = data pengembangan (dev, tempat parameter ditala); 13-20 = data uji (test).
+HALAMAN_DEV_MAKS = 12
+
 _POLA_CONTOH = re.compile(r"^foto\s+(\d+)\.(\d+)\.", re.IGNORECASE)
 
 
@@ -56,7 +59,9 @@ def label_contoh(nama_file: str) -> str:
     if not m:
         return nama_file
     kondisi = KONDISI_FOTO.get(m.group(2))
-    return f"{nama_file} ({kondisi})" if kondisi else nama_file
+    split = "dev" if int(m.group(1)) <= HALAMAN_DEV_MAKS else "test"
+    keterangan = f"{kondisi} · {split}" if kondisi else split
+    return f"{nama_file} ({keterangan})"
 
 
 def _pesan_error_tesseract(err: Exception) -> str:
