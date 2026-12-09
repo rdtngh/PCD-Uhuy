@@ -108,7 +108,7 @@ Untuk mengetahui bagaimana skor dihitung, lihat `src/metrics.py`. Aturannya adal
 
 Bagian tuning ini membantu Anda menelusuri asal parameter di `src/config.py`. Tuning memakai split development. Ringkasan Stage A ada di `results/tuning_dev_stageA_top10.txt`. Catatan di file tersebut menjelaskan bahwa tabel disalin dari log setelah proses dihentikan saat Stage B. Sepuluh konfigurasi teratas memiliki CER mean 0.7801-0.7871; konfigurasi `background frac=0.01 sharp=1.0 gray=max` tercatat memiliki CER 0.7836. Karena CSV per foto Stage A tidak tersedia di `results/`, Anda tidak dapat menghitung ulang angka Stage A dari artefak tersebut.
 
-Untuk Stage B, buka `results/tuning_dev_stageB_summary.csv`. Baris terbaik memakai kernel morfologi 3x3 tanpa penghapusan garis, dengan CER mean 0.7615, median 0.7476, WER mean 1.3627, dan n=60. Pada evaluasi S1 development di `results/ablation_results.csv`, CER mean tercatat 0.7625 dan WER mean 1.3351. Kedua angka berasal dari keluaran berbeda; saat mengutip hasil, sebutkan file sumbernya.
+Untuk Stage B, buka `results/tuning_dev_stageB_summary.csv`. Baris terbaik memakai kernel morfologi 3x3 tanpa penghapusan garis, dengan CER mean 0.7615, median 0.7476, WER mean 1.3627, dan n=60. Untuk hasil evaluasi S1 pada split development, `results/ablation_results.csv` mencatat CER mean 0.747 dan WER mean 1.289. Angka tuning Stage B dan evaluasi S1 development berasal dari keluaran berbeda; saat mengutip hasil, sebutkan file sumbernya.
 
 Repo tidak menyimpan catatan waktu eksekusi tuning atau evaluasi yang bisa dipakai untuk memverifikasi durasinya.
 
@@ -120,27 +120,27 @@ Gunakan tabel berikut untuk membandingkan CER dan WER pada masing-masing split. 
 
 | Skenario | CER mean | CER median | WER mean |
 | --- | ---: | ---: | ---: |
-| S0 Baseline (grayscale + Otsu) | 0.879 | 0.750 | 1.658 |
-| S1 Metode usulan | 0.763 | 0.747 | 1.335 |
-| A1 Tanpa perspektif | 0.784 | 0.747 | 1.423 |
-| A2 Tanpa sharpening | 0.758 | 0.747 | 1.332 |
-| A3 Adaptive diganti Otsu | 0.805 | 0.747 | 1.424 |
-| A4 Tanpa morfologi | 0.792 | 0.753 | 1.365 |
-| S0b Grayscale langsung OCR | 0.867 | 0.749 | 1.723 |
-| S0r Citra asli langsung OCR | 0.908 | 0.770 | 1.854 |
+| S0 Baseline (grayscale + Otsu) | 0.786 | 0.750 | 1.385 |
+| S1 Metode usulan | 0.747 | 0.748 | 1.289 |
+| A1 Tanpa perspektif | 0.766 | 0.742 | 1.351 |
+| A2 Tanpa sharpening | 0.744 | 0.744 | 1.277 |
+| A3 Adaptive diganti Otsu | 0.762 | 0.748 | 1.301 |
+| A4 Tanpa morfologi | 0.761 | 0.750 | 1.260 |
+| S0b Grayscale langsung OCR | 0.784 | 0.751 | 1.417 |
+| S0r Citra asli langsung OCR | 0.784 | 0.739 | 1.454 |
 
 ### Test (40 foto per skenario)
 
 | Skenario | CER mean | CER median | WER mean |
 | --- | ---: | ---: | ---: |
-| S0 Baseline (grayscale + Otsu) | 1.002 | 0.806 | 1.874 |
-| S1 Metode usulan | 0.933 | 0.824 | 1.531 |
-| A1 Tanpa perspektif | 0.885 | 0.774 | 1.550 |
-| A2 Tanpa sharpening | 0.937 | 0.841 | 1.526 |
-| A3 Adaptive diganti Otsu | 0.925 | 0.811 | 1.534 |
-| A4 Tanpa morfologi | 0.891 | 0.829 | 1.472 |
-| S0b Grayscale langsung OCR | 1.006 | 0.800 | 1.965 |
-| S0r Citra asli langsung OCR | 1.059 | 0.858 | 2.188 |
+| S0 Baseline (grayscale + Otsu) | 0.813 | 0.751 | 1.521 |
+| S1 Metode usulan | 0.755 | 0.755 | 1.287 |
+| A1 Tanpa perspektif | 0.747 | 0.741 | 1.316 |
+| A2 Tanpa sharpening | 0.754 | 0.772 | 1.289 |
+| A3 Adaptive diganti Otsu | 0.765 | 0.767 | 1.322 |
+| A4 Tanpa morfologi | 0.748 | 0.751 | 1.255 |
+| S0b Grayscale langsung OCR | 0.811 | 0.746 | 1.582 |
+| S0r Citra asli langsung OCR | 0.840 | 0.751 | 1.678 |
 
 ### Test menurut kondisi
 
@@ -148,13 +148,13 @@ Untuk melihat pengaruh kondisi foto, bandingkan CER mean dari `results/per_kondi
 
 | Kondisi | S0 CER | S1 CER | S0 WER | S1 WER |
 | --- | ---: | ---: | ---: | ---: |
-| normal | 0.9666 | 0.9060 | 1.6754 | 1.4472 |
-| miring | 0.9590 | 0.8491 | 2.0577 | 1.4431 |
-| kurang_cahaya | 1.0306 | 1.0565 | 1.8597 | 1.6939 |
-| bayangan_sebagian | 1.0042 | 0.9278 | 1.7272 | 1.5114 |
-| blur_ringan | 1.0476 | 0.9246 | 2.0525 | 1.5610 |
+| normal | 0.774 | 0.777 | 1.383 | 1.307 |
+| miring | 0.861 | 0.717 | 1.788 | 1.233 |
+| kurang_cahaya | 0.862 | 0.849 | 1.601 | 1.425 |
+| bayangan_sebagian | 0.768 | 0.710 | 1.302 | 1.197 |
+| blur_ringan | 0.801 | 0.719 | 1.533 | 1.272 |
 
-Saat menafsirkan tabel, perhatikan bahwa CER S1 pada kondisi kurang cahaya lebih tinggi daripada S0. Angka per kondisi ini bersifat deskriptif; tabel tersebut tidak menguji signifikansi untuk setiap kondisi.
+CER S1 lebih rendah dari S0 pada kondisi kurang cahaya (0.849 vs 0.862), tetapi selisihnya kecil. Pada kondisi normal, CER S1 sedikit lebih tinggi dari S0 (0.777 vs 0.774). Angka per kondisi ini bersifat deskriptif; tabel tersebut tidak menguji signifikansi untuk setiap kondisi.
 
 ### Statistik dan target proposal
 
@@ -162,10 +162,10 @@ Untuk menilai perbedaan S1 dan S0 pada split test, gunakan statistik pada `resul
 
 | Metrik | Penurunan relatif | CI 95% selisih mean | Win rate S1 | Wilcoxon per halaman | Holm |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CER | 6.8707% | 0.0152-0.1542 | 70.0% | p=0.0234 | p=0.1172 |
-| WER | 18.3072% | 0.1056-0.7157 | 72.5% | p=0.0078 | p=0.0391 |
+| CER | 7.2234% | 0.0154–0.1160 | 72.5% | p=0.0391 | p=0.1953 |
+| WER | 15.4160% | 0.0754–0.4793 | 75.0% | p=0.0078 | p=0.0391 |
 
-Gunakan `results/targets.csv` untuk memeriksa target proposal. Target penurunan CER >=30% **tidak tercapai** (6.9%), begitu juga target penurunan WER >=25% **tidak tercapai** (18.3%). Target jumlah data >=60 foto dan >=4 kondisi tercapai (100 foto, 5 kondisi). Target minimal empat skenario ablasi juga tercapai melalui A1-A4.
+Gunakan `results/targets.csv` untuk memeriksa target proposal. Target penurunan CER >=30% **tidak tercapai** (7.2%), begitu juga target penurunan WER >=25% **tidak tercapai** (15.4%). Target jumlah data >=60 foto dan >=4 kondisi tercapai (100 foto, 5 kondisi). Target minimal empat skenario ablasi juga tercapai melalui A1-A4.
 
 Untuk mengetahui seberapa sering hasil koreksi perspektif diterima, lihat `results/perspective_success.csv`: miring 95.0%, normal 10.0%, kurang cahaya 70.0%, bayangan sebagian 75.0%, dan blur ringan 60.0%. Persentase ini menunjukkan status warp, bukan akurasi OCR.
 
@@ -179,7 +179,7 @@ Folder `Z_eval-test/` menyimpan eksperimen subset dengan kode dan hasil berbeda 
 
 ## Keterbatasan
 
-Saat membahas keterbatasan, Anda dapat merujuk pada CER mean S1 sebesar 0.9328 dan WER mean 1.5313 pada test. Skor tersebut menunjukkan masih ada banyak perbedaan antara hasil OCR dan transkripsi reference. CER juga berbeda menurut kondisi; pada foto kurang cahaya, CER S1 lebih tinggi daripada S0. Namun, eksperimen di repo ini tidak mengisolasi penyebab kesalahan OCR dan tidak membandingkan Tesseract dengan mesin OCR tulisan tangan lain. Jadi, hindari menyimpulkan penyebab spesifik yang belum diuji.
+Saat membahas keterbatasan, Anda dapat merujuk pada CER mean S1 sebesar 0.755 dan WER mean 1.287 pada test. Skor tersebut menunjukkan masih ada banyak perbedaan antara hasil OCR dan transkripsi reference. CER juga berbeda menurut kondisi: S1 sedikit lebih rendah dari S0 pada kondisi kurang cahaya, tetapi sedikit lebih tinggi pada kondisi normal. Namun, eksperimen di repo ini tidak mengisolasi penyebab kesalahan OCR dan tidak membandingkan Tesseract dengan mesin OCR tulisan tangan lain. Jadi, hindari menyimpulkan penyebab spesifik yang belum diuji.
 
 ## Menjalankan
 
@@ -199,7 +199,7 @@ Saat menjalankan `src.evaluate`, Anda dapat memilih `--split all|development|tes
 ## Demo Streamlit
 
 - Di sidebar, pilih **Unggah foto** untuk memakai JPG/PNG sendiri atau **Contoh dari dataset** untuk memilih foto yang tersedia. Jika memakai contoh dataset, aplikasi akan memuat ground truth halaman tersebut secara otomatis.
-- Contoh dataset diberi label `dev` (halaman 1-12, tempat parameter ditala) atau `test` (halaman 13-20). Demo dibuka pada `foto 19.2.jpg` (miring, data uji). Metode S1 lebih baik pada sekitar 70% foto uji, bukan semuanya.
+- Contoh dataset diberi label `dev` (halaman 1-12, tempat parameter ditala) atau `test` (halaman 13-20). Demo dibuka pada `foto 19.2.jpg` (miring, data uji). Metode S1 lebih baik pada 29 dari 40 foto uji (72.5%), bukan semuanya.
 - Jika Anda memakai Windows dan Tesseract tidak terdaftar di `PATH`, aplikasi mencoba pencarian lokasi default melalui `src/ocr.py`. Atur `TESSERACT_CMD` bila executable berada di lokasi lain.
 - Jika Tesseract atau data bahasa Indonesia belum tersedia, Anda tetap dapat melihat tahapan preprocessing dan mengunduh hasil S1 sebagai PNG. Fitur OCR akan menampilkan panduan instalasi.
 - Masukkan teks ground truth untuk meminta demo menghitung CER dan WER. Perhitungannya mengikuti aturan di `src/metrics.py`.
