@@ -1,14 +1,12 @@
 # Tugas Besar Pengolahan Citra Digital (IF25-40410)
 
-## Judul
-
-Perbaikan Kualitas Citra Foto Catatan Kuliah untuk Peningkatan Akurasi Optical Character Recognition Berbasis Koreksi Perspektif dan Adaptive Thresholding
+## Perbaikan Kualitas Citra Foto Catatan Kuliah untuk Peningkatan Akurasi Optical Character Recognition Berbasis Koreksi Perspektif dan Adaptive Thresholding
 
 Kelompok RGB | Kelas RA | Topik 6
 
 ## Ringkasan
 
-Gunakan repo ini untuk melihat bagaimana foto catatan kuliah diproses sebelum dibaca dengan Tesseract OCR, membandingkan hasilnya dengan baseline, dan mencoba demo Streamlit. Dataset mencakup lima kondisi foto: normal, miring, kurang cahaya, bayangan sebagian, dan blur ringan. Sepanjang README ini, S0 merujuk pada baseline grayscale + Otsu, sedangkan S1 merujuk pada metode usulan.
+Repository ini digunakan untuk melihat bagaimana foto catatan kuliah diproses sebelum dibaca dengan Tesseract OCR, membandingkan hasilnya dengan baseline, dan mencoba demo Streamlit. Dataset mencakup lima kondisi foto: normal, miring, kurang cahaya, bayangan sebagian, dan blur ringan. Sepanjang README ini, S0 merujuk pada baseline grayscale + Otsu, sedangkan S1 merujuk pada metode usulan.
 
 Untuk mengikuti urutan kerja S1, buka `src/pipeline.py`. Pipeline menjalankan tahap-tahap berikut:
 
