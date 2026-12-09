@@ -53,6 +53,8 @@ PCD-Uhuy/
 
 ## Instalasi
 
+Versi paket dikunci di `requirements.txt` berdasarkan lingkungan yang diuji dengan Python 3.13; Python 3.11 atau lebih baru diperlukan karena `numpy` 2.x tidak mendukung versi lebih lama.
+
 Sebelum menjalankan program, pasang dependensi Python dari root repo:
 
 ```bash
@@ -197,6 +199,7 @@ Saat menjalankan `src.evaluate`, Anda dapat memilih `--split all|development|tes
 ## Demo Streamlit
 
 - Di sidebar, pilih **Unggah foto** untuk memakai JPG/PNG sendiri atau **Contoh dari dataset** untuk memilih foto yang tersedia. Jika memakai contoh dataset, aplikasi akan memuat ground truth halaman tersebut secara otomatis.
+- Contoh dataset diberi label `dev` (halaman 1-12, tempat parameter ditala) atau `test` (halaman 13-20). Demo dibuka pada `foto 19.2.jpg` (miring, data uji). Metode S1 lebih baik pada sekitar 70% foto uji, bukan semuanya.
 - Jika Anda memakai Windows dan Tesseract tidak terdaftar di `PATH`, aplikasi mencoba pencarian lokasi default melalui `src/ocr.py`. Atur `TESSERACT_CMD` bila executable berada di lokasi lain.
 - Jika Tesseract atau data bahasa Indonesia belum tersedia, Anda tetap dapat melihat tahapan preprocessing dan mengunduh hasil S1 sebagai PNG. Fitur OCR akan menampilkan panduan instalasi.
 - Masukkan teks ground truth untuk meminta demo menghitung CER dan WER. Perhitungannya mengikuti aturan di `src/metrics.py`.
