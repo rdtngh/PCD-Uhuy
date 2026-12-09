@@ -1,5 +1,5 @@
 target,nilai,tercapai
-"CER turun >= 30% relatif (S1 vs S0, test)",6.9%,False
-"WER turun >= 25% relatif (S1 vs S0, test)",18.3%,False
+"CER turun >= 30% relatif (S1 vs S0, test)",7.2%,False
+"WER turun >= 25% relatif (S1 vs S0, test)",15.4%,False
 ">= 60 foto, >= 4 kondisi","100 foto, 5 kondisi",True
 >= 4 skenario ablasi,4 (A1-A4),True
