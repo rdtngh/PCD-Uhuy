@@ -86,6 +86,16 @@ streamlit run app/app.py                # demo
 
 Opsi `evaluate`: `--split all|development|test`, `--limit N`, `--lang ind`, `--workers N`.
 
+### Menjalankan Demo Streamlit
+
+```bash
+streamlit run app/app.py
+```
+
+- Pilih **Unggah foto** (JPG/PNG) atau **Contoh dari dataset** di sidebar (ground truth dimuat otomatis untuk contoh dataset).
+- Di Windows, jika `tesseract` belum ada di `PATH`, aplikasi otomatis mencari `C:\Program Files\Tesseract-OCR\tesseract.exe` atau membaca environment variable `TESSERACT_CMD`.
+- Jika Tesseract atau data bahasa `ind` belum tersedia, tahapan pengolahan citra dan unduh hasil S1 (PNG) tetap berjalan, sedangkan bagian OCR menampilkan panduan instalasi.
+
 ## Aturan Pengukuran
 
 - Normalisasi teks yang sama untuk semua skenario: huruf kecil, spasi/baris baru diringkas.
