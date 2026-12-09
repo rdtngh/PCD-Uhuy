@@ -3,10 +3,37 @@ Wrapper pemanggilan Tesseract OCR dengan konfigurasi beku (src/config.py).
 """
 from __future__ import annotations
 
+import os
+import shutil
+
 import numpy as np
 import pytesseract
 
 from .config import OCR_CONFIG, OCR_LANG
+
+_WINDOWS_TESSERACT_PATHS = (
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+)
+
+
+def configure_tesseract() -> str:
+    """Atur path binary Tesseract dari env var TESSERACT_CMD atau lokasi default Windows."""
+    env_cmd = os.environ.get("TESSERACT_CMD", "").strip()
+    if env_cmd:
+        pytesseract.pytesseract.tesseract_cmd = env_cmd
+        return env_cmd
+
+    if shutil.which("tesseract") is None and os.name == "nt":
+        for path in _WINDOWS_TESSERACT_PATHS:
+            if os.path.isfile(path):
+                pytesseract.pytesseract.tesseract_cmd = path
+                return path
+
+    return pytesseract.pytesseract.tesseract_cmd
+
+
+configure_tesseract()
 
 
 def run_ocr(image: np.ndarray, lang: str = OCR_LANG, config: str = OCR_CONFIG) -> str:
