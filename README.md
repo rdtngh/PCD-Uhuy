@@ -1,19 +1,23 @@
 # Tugas Besar Pengolahan Citra Digital (IF25-40410)
 
 ## Judul
+
 Perbaikan Kualitas Citra Foto Catatan Kuliah untuk Peningkatan Akurasi Optical Character Recognition Berbasis Koreksi Perspektif dan Adaptive Thresholding
 
-Kelompok RGB · Kelas RA · Topik 6
+Kelompok RGB | Kelas RA | Topik 6
 
 ## Ringkasan
-Pipeline pengolahan citra untuk memperbaiki foto catatan kuliah tulisan tangan hasil kamera ponsel (normal, miring, kurang cahaya, bayangan sebagian, blur ringan) sebelum dikenali Tesseract OCR, dibandingkan dengan baseline klasik grayscale + Otsu.
 
-Tahap pipeline usulan (S1):
+Gunakan repo ini untuk melihat bagaimana foto catatan kuliah diproses sebelum dibaca dengan Tesseract OCR, membandingkan hasilnya dengan baseline, dan mencoba demo Streamlit. Dataset mencakup lima kondisi foto: normal, miring, kurang cahaya, bayangan sebagian, dan blur ringan. Sepanjang README ini, S0 merujuk pada baseline grayscale + Otsu, sedangkan S1 merujuk pada metode usulan.
 
-1. **Koreksi perspektif**: deteksi kertas dengan segmentasi GrabCut, lalu transformasi perspektif. Warp hanya diterima bila baris tulisan menjadi lebih horizontal (validasi *projection profile*), sehingga foto yang sudah terpotong rapat tidak dirusak.
-2. **Denoise + sharpening**: Gaussian 3×3 lalu unsharp masking.
-3. **Adaptive thresholding berbasis estimasi latar lokal**: latar kertas B(x) diestimasi dengan closing + Gaussian, ambang lokal T(x) = r·B(x) dengan rasio r dipilih otomatis oleh Otsu pada citra ternormalisasi.
-4. **Morfologi**: opening + closing 3×3 untuk membersihkan bintik dan menyambung goresan.
+Untuk mengikuti urutan kerja S1, buka `src/pipeline.py`. Pipeline menjalankan tahap-tahap berikut:
+
+1. Koreksi perspektif dengan deteksi kertas berbasis GrabCut dan validasi skor kelurusan baris sebelum warp diterima.
+2. Konversi grayscale, Gaussian blur 3x3, lalu unsharp masking.
+3. Adaptive thresholding dengan metode `background`.
+4. Morfologi opening dan closing.
+
+Jika Anda ingin melihat cara kerja tiap tahap, periksa `src/preprocessing.py`. Nilai parameter yang dipakai pipeline tersimpan di `src/config.py`.
 
 ## Anggota Kelompok
 
@@ -27,105 +31,174 @@ Tahap pipeline usulan (S1):
 
 ## Struktur Repo
 
-```
+```text
 PCD-Uhuy/
-├── data/
-│   ├── images/                    # 100 foto (data primer): foto <halaman>.<kondisi>.jpg
-│   ├── ground truth 100 citra/    # 20 transkripsi (.txt), satu per halaman
-│   └── metadata 100 citra.csv     # filename, page_id, condition, ground_truth, split
-├── src/
-│   ├── config.py        # konfigurasi OCR + parameter S1 yang DIBEKUKAN
-│   ├── preprocessing.py # perspektif, sharpening, threshold, morfologi
-│   ├── baseline.py      # S0 (Otsu), S0b (grayscale), S0r (citra asli)
-│   ├── pipeline.py      # pipeline usulan, tiap tahap bisa dimatikan (ablasi)
-│   ├── ocr.py           # pemanggilan Tesseract + confidence
-│   ├── metrics.py       # CER/WER (Levenshtein, tanpa dependensi luar)
-│   ├── tune.py          # tuning parameter di split development
-│   ├── evaluate.py      # semua skenario + statistik
-│   └── plots.py         # grafik untuk laporan/slide
-├── tests/test_metrics.py  # uji mandiri metrik
-├── results/               # CSV hasil + results/figures/*.png
-└── app/
-    ├── app.py           # demo Streamlit
-    └── core.py          # logika demo (tanpa Streamlit)
+|-- data/
+|   |-- images/                    # 100 foto
+|   |-- ground truth 100 citra/    # 20 transkripsi, satu per halaman
+|   |-- metadata 100 citra.csv
+|-- src/
+|   |-- config.py                  # konfigurasi OCR dan parameter S1
+|   |-- preprocessing.py           # fungsi preprocessing
+|   |-- baseline.py                # S0, S0b, S0r
+|   |-- pipeline.py                # S1 dan saklar ablasi
+|   |-- ocr.py                     # pemanggilan Tesseract dan confidence
+|   |-- metrics.py                 # CER/WER
+|   |-- tune.py                    # tuning pada development
+|   |-- evaluate.py                # evaluasi skenario dan statistik
+|   |-- plots.py                   # pembuatan grafik
+|-- tests/test_metrics.py
+|-- results/                       # hasil evaluasi utama dan grafik
+|-- Z_eval-test/                    # eksperimen subset terpisah
+|-- app/                            # demo Streamlit
 ```
 
 ## Instalasi
+
+Sebelum menjalankan program, pasang dependensi Python dari root repo:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Tesseract 5 dan data bahasa Indonesia diinstal terpisah:
+Selain paket Python, siapkan Tesseract OCR dan data bahasa Indonesia (`ind`). Jika Anda memakai Windows dan executable tidak ditemukan di `PATH`, `src/ocr.py` akan mencoba mencari Tesseract di lokasi default Program Files. Untuk lokasi lain, atur environment variable `TESSERACT_CMD`.
 
-- **Ubuntu/Colab:** `sudo apt install tesseract-ocr tesseract-ocr-ind`
-- **Arch:** `sudo pacman -S tesseract tesseract-data-ind`
-- **Windows:** installer dari https://github.com/UB-Mannheim/tesseract/wiki (centang bahasa Indonesian)
-- **macOS:** `brew install tesseract tesseract-lang`
-
-Hasil di `results/` dibuat dengan Tesseract 5.0.0, bahasa `ind`, konfigurasi `--oem 1 --psm 6`.
+Periksa `src/config.py` untuk konfigurasi yang dipakai kode: bahasa `ind` dan argumen `--oem 1 --psm 6`. Perlu diingat, repo tidak mencatat versi executable Tesseract yang menghasilkan CSV di `results/`, jadi nomor versi tersebut tidak dapat dipastikan dari artefak yang tersedia.
 
 ## Dataset
 
-Data primer: 20 halaman catatan × 5 kondisi = 100 foto. Label kondisi di metadata: `normal`, `miring`, `kurang_cahaya` (= "pencahayaan redup" di proposal), `bayangan_sebagian`, `blur_ringan`.
+Untuk memahami pasangan foto dan transkripsinya, lihat `data/metadata 100 citra.csv`. File ini memiliki 100 baris dan kolom `filename`, `page_id`, `condition`, `ground_truth`, serta `split`. Dataset terdiri dari 20 halaman dengan lima kondisi per halaman. Nama foto memakai pola `foto <halaman>.<kode kondisi>.jpg`; kode 1-5 berturut-turut berarti normal, miring, kurang cahaya, bayangan sebagian, dan blur ringan. Setiap halaman memiliki satu transkripsi bernama `<page_id>.txt` di `data/ground truth 100 citra/`.
 
-Pembagian per halaman: **development** = halaman 1–12 (60 foto), **test** = halaman 13–20 (40 foto).
+Saat membaca hasil, gunakan pembagian per halaman berikut agar development dan test tidak tercampur:
 
-## Menjalankan
+- Development: halaman 1-12, 60 foto.
+- Test: halaman 13-20, 40 foto.
 
-Semua perintah dijalankan dari root repo.
+Angka di atas adalah hitungan dari metadata dan file yang tersedia pada checkout ini.
 
-```bash
-python -m tests.test_metrics            # uji mandiri CER/WER
-python -m src.tune --workers 2          # tuning (hanya split development), ±1 jam
-python -m src.evaluate --workers 2      # semua skenario di 100 foto, ±25 menit
-python -m src.evaluate --from-csv       # hitung ulang ringkasan tanpa OCR ulang
-python -m src.plots                     # grafik ke results/figures/
-streamlit run app/app.py                # demo
-```
+## Skenario Evaluasi
 
-Opsi `evaluate`: `--split all|development|test`, `--limit N`, `--lang ind`, `--workers N`.
+Gunakan tabel berikut untuk membedakan skenario. Definisi ini mengikuti `src/evaluate.py` dan `src/pipeline.py`:
 
-### Menjalankan Demo Streamlit
+| Skenario | Perlakuan |
+| --- | --- |
+| S0 | Baseline grayscale + Otsu global. |
+| S1 | Pipeline usulan lengkap. |
+| A1 | S1 tanpa koreksi perspektif. |
+| A2 | S1 tanpa denoise/sharpening. |
+| A3 | Adaptive thresholding diganti Otsu. |
+| A4 | S1 tanpa morfologi. |
+| S0b | Grayscale langsung ke OCR. |
+| S0r | Citra berwarna asli langsung ke OCR. |
 
-```bash
-streamlit run app/app.py
-```
-
-- Pilih **Unggah foto** (JPG/PNG) atau **Contoh dari dataset** di sidebar (ground truth dimuat otomatis untuk contoh dataset).
-- Di Windows, jika `tesseract` belum ada di `PATH`, aplikasi otomatis mencari `C:\Program Files\Tesseract-OCR\tesseract.exe` atau membaca environment variable `TESSERACT_CMD`.
-- Jika Tesseract atau data bahasa `ind` belum tersedia, tahapan pengolahan citra dan unduh hasil S1 (PNG) tetap berjalan, sedangkan bagian OCR menampilkan panduan instalasi.
+Agar perbandingan antarskenario adil, evaluasi memakai konfigurasi OCR yang sama. Kode menghitung koreksi perspektif sekali, lalu memakai hasilnya pada S1 dan ablasi yang memerlukannya. A1 berjalan dari foto asli tanpa koreksi perspektif.
 
 ## Aturan Pengukuran
 
-- Normalisasi teks yang sama untuk semua skenario: huruf kecil, spasi/baris baru diringkas.
-- Kata = token di antara spasi, tanda baca di tepi kata dibuang.
-- OCR kosong → CER = WER = 1.
-- Agregasi utama: rata-rata per citra (macro). Corpus-level, median, dan simpangan baku ada di `results/ablation_results.csv`.
-- Unit analisis statistik = halaman (8 halaman test): CI 95% dengan cluster bootstrap, uji Wilcoxon berpasangan, koreksi Holm.
+Untuk mengetahui bagaimana skor dihitung, lihat `src/metrics.py`. Aturannya adalah:
 
-## Tuning (split development)
+- Sebelum dibandingkan, teks diubah menjadi huruf kecil dan rangkaian whitespace diringkas menjadi satu spasi.
+- CER menghitung jarak edit karakter, lalu membaginya dengan jumlah karakter pada reference yang sudah dinormalisasi.
+- WER memisahkan kata berdasarkan spasi dan membuang tanda baca di tepi kata. Jarak edit antarkata dibagi jumlah kata reference.
+- Jika OCR tidak menghasilkan teks, skornya CER = WER = 1. Jika reference kosong, fungsi metrik mengeluarkan `ValueError`.
+- Untuk ringkasan utama, baca rata-rata per foto (macro). CSV juga menyediakan median, simpangan baku, dan metrik corpus-level.
+- Untuk uji statistik test, unit analisisnya halaman (8 halaman), bukan setiap foto secara terpisah. Kode menghitung CI 95% dengan cluster bootstrap, menjalankan Wilcoxon berpasangan, lalu menerapkan koreksi Holm.
 
-Parameter dipilih hanya dari split development, lalu dibekukan di `src/config.py` sebelum split test dijalankan.
+## Tuning
 
-- **Tahap A** (24 konfigurasi; 10 teratas di `results/tuning_dev_stageA_top10.txt`): semua konfigurasi "background" teratas berselisih ≤ 0,007 CER (0,780–0,787), sehingga praktis setara. Yang dipilih adalah `block_frac=0.01, sharpening 1.0, gray=max` (CER 0,7836, selisih 0,0035 dari yang terbaik). Alasannya, semua tahap proposal tetap aktif dan prosesnya sekitar 7× lebih cepat dibanding `block_frac=0.04` (0,7 vs 5,6 detik per foto), yang penting untuk demo. Metode Gaussian adaptive dan Sauvola kalah.
-- **Tahap B** (`results/tuning_dev_stageB_summary.csv`): morfologi 3×3 tanpa penghapusan garis buku terbaik (CER 0,7615). Penghapusan garis buku justru memperburuk hasil karena huruf tulisan tangan duduk tepat di atas garis.
+Bagian tuning ini membantu Anda menelusuri asal parameter di `src/config.py`. Tuning memakai split development. Ringkasan Stage A ada di `results/tuning_dev_stageA_top10.txt`. Catatan di file tersebut menjelaskan bahwa tabel disalin dari log setelah proses dihentikan saat Stage B. Sepuluh konfigurasi teratas memiliki CER mean 0.7801-0.7871; konfigurasi `background frac=0.01 sharp=1.0 gray=max` tercatat memiliki CER 0.7836. Karena CSV per foto Stage A tidak tersedia di `results/`, Anda tidak dapat menghitung ulang angka Stage A dari artefak tersebut.
 
-## Hasil (split test, 40 foto)
+Untuk Stage B, buka `results/tuning_dev_stageB_summary.csv`. Baris terbaik memakai kernel morfologi 3x3 tanpa penghapusan garis, dengan CER mean 0.7615, median 0.7476, WER mean 1.3627, dan n=60. Pada evaluasi S1 development di `results/ablation_results.csv`, CER mean tercatat 0.7625 dan WER mean 1.3351. Kedua angka berasal dari keluaran berbeda; saat mengutip hasil, sebutkan file sumbernya.
+
+Repo tidak menyimpan catatan waktu eksekusi tuning atau evaluasi yang bisa dipakai untuk memverifikasi durasinya.
+
+## Hasil Evaluasi Utama
+
+Gunakan tabel berikut untuk membandingkan CER dan WER pada masing-masing split. Angka berasal dari `results/ablation_results.csv` dan ditampilkan hingga tiga angka desimal; buka CSV tersebut jika Anda memerlukan presisi penuhnya.
+
+### Development (60 foto per skenario)
 
 | Skenario | CER mean | CER median | WER mean |
-| --- | --- | --- | --- |
-| S0 Baseline (grayscale + Otsu) | 1,002 | 0,806 | 1,874 |
-| **S1 Metode usulan** | **0,933** | 0,824 | **1,531** |
-| A1 Tanpa perspektif | 0,885 | 0,774 | 1,550 |
-| A2 Tanpa sharpening | 0,937 | 0,841 | 1,526 |
-| A3 Adaptive → Otsu | 0,925 | 0,811 | 1,534 |
-| A4 Tanpa morfologi | 0,891 | 0,829 | 1,472 |
-| S0b Grayscale langsung OCR | 1,006 | 0,800 | 1,965 |
-| S0r Citra asli langsung OCR | 1,059 | 0,858 | 2,188 |
+| --- | ---: | ---: | ---: |
+| S0 Baseline (grayscale + Otsu) | 0.879 | 0.750 | 1.658 |
+| S1 Metode usulan | 0.763 | 0.747 | 1.335 |
+| A1 Tanpa perspektif | 0.784 | 0.747 | 1.423 |
+| A2 Tanpa sharpening | 0.758 | 0.747 | 1.332 |
+| A3 Adaptive diganti Otsu | 0.805 | 0.747 | 1.424 |
+| A4 Tanpa morfologi | 0.792 | 0.753 | 1.365 |
+| S0b Grayscale langsung OCR | 0.867 | 0.749 | 1.723 |
+| S0r Citra asli langsung OCR | 0.908 | 0.770 | 1.854 |
 
-S1 vs S0: CER turun **6,9%** relatif (CI 95% selisih 0,015–0,154; win rate 70%; Wilcoxon per halaman p = 0,023, Holm p = 0,117). WER turun **18,3%** relatif (Holm p = 0,039). Target proposal (CER −30%, WER −25%) **tidak tercapai**. Selisih antara S1 dan ablasi A1–A4 di split test tidak signifikan (semua Holm p = 1,0).
+### Test (40 foto per skenario)
 
-Rincian: `results/stats_test.csv`, `results/targets.csv`, `results/per_kondisi_*.csv`, `results/perspective_success.csv` (warp diterima pada 95% foto miring, 10% foto normal).
+| Skenario | CER mean | CER median | WER mean |
+| --- | ---: | ---: | ---: |
+| S0 Baseline (grayscale + Otsu) | 1.002 | 0.806 | 1.874 |
+| S1 Metode usulan | 0.933 | 0.824 | 1.531 |
+| A1 Tanpa perspektif | 0.885 | 0.774 | 1.550 |
+| A2 Tanpa sharpening | 0.937 | 0.841 | 1.526 |
+| A3 Adaptive diganti Otsu | 0.925 | 0.811 | 1.534 |
+| A4 Tanpa morfologi | 0.891 | 0.829 | 1.472 |
+| S0b Grayscale langsung OCR | 1.006 | 0.800 | 1.965 |
+| S0r Citra asli langsung OCR | 1.059 | 0.858 | 2.188 |
 
-**Keterbatasan utama.** Tesseract dilatih untuk teks cetak. Pada tulisan tangan, CER absolut tetap sekitar 0,8–1,0 di semua skenario walaupun hasil binarisasi sudah bersih secara visual (lihat `results/figures/tahapan_*.png`). Efek tiap tahap pengolahan citra jadi tertutup oleh batas kemampuan mesin OCR.
+### Test menurut kondisi
+
+Untuk melihat pengaruh kondisi foto, bandingkan CER mean dari `results/per_kondisi_cer.csv` dan WER mean dari `results/per_kondisi_wer.csv` pada tabel berikut:
+
+| Kondisi | S0 CER | S1 CER | S0 WER | S1 WER |
+| --- | ---: | ---: | ---: | ---: |
+| normal | 0.9666 | 0.9060 | 1.6754 | 1.4472 |
+| miring | 0.9590 | 0.8491 | 2.0577 | 1.4431 |
+| kurang_cahaya | 1.0306 | 1.0565 | 1.8597 | 1.6939 |
+| bayangan_sebagian | 1.0042 | 0.9278 | 1.7272 | 1.5114 |
+| blur_ringan | 1.0476 | 0.9246 | 2.0525 | 1.5610 |
+
+Saat menafsirkan tabel, perhatikan bahwa CER S1 pada kondisi kurang cahaya lebih tinggi daripada S0. Angka per kondisi ini bersifat deskriptif; tabel tersebut tidak menguji signifikansi untuk setiap kondisi.
+
+### Statistik dan target proposal
+
+Untuk menilai perbedaan S1 dan S0 pada split test, gunakan statistik pada `results/stats_test.csv`:
+
+| Metrik | Penurunan relatif | CI 95% selisih mean | Win rate S1 | Wilcoxon per halaman | Holm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CER | 6.8707% | 0.0152-0.1542 | 70.0% | p=0.0234 | p=0.1172 |
+| WER | 18.3072% | 0.1056-0.7157 | 72.5% | p=0.0078 | p=0.0391 |
+
+Gunakan `results/targets.csv` untuk memeriksa target proposal. Target penurunan CER >=30% **tidak tercapai** (6.9%), begitu juga target penurunan WER >=25% **tidak tercapai** (18.3%). Target jumlah data >=60 foto dan >=4 kondisi tercapai (100 foto, 5 kondisi). Target minimal empat skenario ablasi juga tercapai melalui A1-A4.
+
+Untuk mengetahui seberapa sering hasil koreksi perspektif diterima, lihat `results/perspective_success.csv`: miring 95.0%, normal 10.0%, kurang cahaya 70.0%, bayangan sebagian 75.0%, dan blur ringan 60.0%. Persentase ini menunjukkan status warp, bukan akurasi OCR.
+
+Jika Anda memerlukan hasil setiap foto, buka `results/detail_per_foto.csv`. Ringkasan kondisi dan statistik tersedia di CSV yang disebut di atas, sedangkan grafik ada di `results/figures/`.
+
+## Artefak Sebelum/Sesudah dan Eksperimen Subset
+
+Anda juga akan menemukan `results/perbandingan_sebelum_sesudah.csv`, yang berisi ringkasan berlabel sebelum/sesudah dengan n=20 pada setiap baris. Perlakukan file ini sebagai artefak terpisah: CSV tidak menjelaskan cukup detail untuk menyamakannya dengan split test utama yang berisi 40 foto. Rincian versi "sebelum" ada di `results/sebelum/detail_per_foto_cleaning.csv`.
+
+Folder `Z_eval-test/` menyimpan eksperimen subset dengan kode dan hasil berbeda dari pipeline utama. CSV di folder itu memuat lima foto dari halaman 1 (development) untuk enam skenario. Jadi, jangan gabungkan hasilnya dengan evaluasi utama yang mencakup 100 foto atau dengan hasil test yang mencakup 40 foto; hasil subset tersebut juga tidak menjadi dasar statistik test di atas.
+
+## Keterbatasan
+
+Saat membahas keterbatasan, Anda dapat merujuk pada CER mean S1 sebesar 0.9328 dan WER mean 1.5313 pada test. Skor tersebut menunjukkan masih ada banyak perbedaan antara hasil OCR dan transkripsi reference. CER juga berbeda menurut kondisi; pada foto kurang cahaya, CER S1 lebih tinggi daripada S0. Namun, eksperimen di repo ini tidak mengisolasi penyebab kesalahan OCR dan tidak membandingkan Tesseract dengan mesin OCR tulisan tangan lain. Jadi, hindari menyimpulkan penyebab spesifik yang belum diuji.
+
+## Menjalankan
+
+Jalankan perintah berikut dari root repo. Pilih perintah sesuai pekerjaan yang ingin Anda lakukan:
+
+```bash
+python -m tests.test_metrics
+python -m src.tune --workers 2
+python -m src.evaluate --workers 2
+python -m src.evaluate --from-csv
+python -m src.plots
+streamlit run app/app.py
+```
+
+Saat menjalankan `src.evaluate`, Anda dapat memilih `--split all|development|test`, membatasi jumlah foto dengan `--limit N`, menentukan bahasa melalui `--lang ind`, dan mengatur proses paralel dengan `--workers N`. Tambahkan `--from-csv` jika Anda hanya ingin menghitung ulang ringkasan dari `results/detail_per_foto.csv` tanpa menjalankan OCR lagi.
+
+## Demo Streamlit
+
+- Di sidebar, pilih **Unggah foto** untuk memakai JPG/PNG sendiri atau **Contoh dari dataset** untuk memilih foto yang tersedia. Jika memakai contoh dataset, aplikasi akan memuat ground truth halaman tersebut secara otomatis.
+- Jika Anda memakai Windows dan Tesseract tidak terdaftar di `PATH`, aplikasi mencoba pencarian lokasi default melalui `src/ocr.py`. Atur `TESSERACT_CMD` bila executable berada di lokasi lain.
+- Jika Tesseract atau data bahasa Indonesia belum tersedia, Anda tetap dapat melihat tahapan preprocessing dan mengunduh hasil S1 sebagai PNG. Fitur OCR akan menampilkan panduan instalasi.
+- Masukkan teks ground truth untuk meminta demo menghitung CER dan WER. Perhitungannya mengikuti aturan di `src/metrics.py`.
